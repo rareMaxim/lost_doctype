@@ -55,6 +55,11 @@ Click **Refresh** to load the current structure. The page shows:
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+<img width="1855" height="895" alt="image" src="https://github.com/user-attachments/assets/fb01cca3-3a1e-4bd9-95f4-f4f2f90f7cdf" />
+<img width="1870" height="915" alt="image" src="https://github.com/user-attachments/assets/27fa8772-d90a-4ad7-98ba-cf2d85f4af96" />
+<img width="1856" height="913" alt="image" src="https://github.com/user-attachments/assets/42dbdaa7-7bfc-48df-b926-63dd2163596a" />
+
+
 - **Green chip** — DocType is accessible; click to see which Workspace links to it
 - **Red chip** — DocType is lost; click to open it directly anyway
 
