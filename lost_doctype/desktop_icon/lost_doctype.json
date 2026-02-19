@@ -1,0 +1,21 @@
+{
+ "app": "lost_doctype",
+ "bg_color": "gray",
+ "creation": "2026-02-20 00:25:50.778815",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "Link",
+ "idx": 0,
+ "label": "Lost Doctype",
+ "link_to": "Lost Doctype",
+ "link_type": "Workspace Sidebar",
+ "modified": "2026-02-20 00:26:51.131786",
+ "modified_by": "Administrator",
+ "name": "Lost Doctype",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "sidebar": "Lost Doctype",
+ "standard": 1
+}

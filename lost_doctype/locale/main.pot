@@ -1,0 +1,170 @@
+# Translations template for Lost Doctype.
+# Copyright (C) 2026 Maxim S
+# This file is distributed under the same license as the Lost Doctype project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Lost Doctype VERSION\n"
+"Report-Msgid-Bugs-To: maks4a@gmail.com\n"
+"POT-Creation-Date: 2026-02-20 00:17+0202\n"
+"PO-Revision-Date: 2026-02-20 00:17+0202\n"
+"Last-Translator: maks4a@gmail.com\n"
+"Language-Team: maks4a@gmail.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:130
+msgid "Accessible only"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:173
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:368
+msgid "Accessible via UI"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:130
+msgid "All"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:173
+msgid "Apps"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:233
+msgid "Custom"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:266
+msgid "DTs"
+msgstr ""
+
+#. Label of the generate_structure (Button) field in DocType 'LD Site
+#. Structure'
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.json
+msgid "Generate"
+msgstr ""
+
+#. Label of the generated_at (Datetime) field in DocType 'LD Site Structure'
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.json
+msgid "Generated At"
+msgstr ""
+
+#. Label of the structure_json (Code) field in DocType 'LD Site Structure'
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.json
+msgid "JSON Structure"
+msgstr ""
+
+#. Name of a DocType
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.json
+msgid "LD Site Structure"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:152
+msgid "Loading site structure..."
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:130
+msgid "Lost only"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:276
+msgid "No DocTypes"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:173
+msgid "Not accessible (lost)"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:348
+msgid "Not accessible via UI — not found in any Workspace or Sidebar."
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:335
+msgid "Open DocType"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:368
+msgid "Path"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:143
+msgid "Refresh"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.py:43
+msgid "Shortcut"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.py:59
+msgid "Sidebar"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:231
+msgid "Single"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:173
+msgid "Site"
+msgstr ""
+
+#. Label of the site (Data) field in DocType 'LD Site Structure'
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.json
+msgid "Site "
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:7
+msgid "Site Structure Map"
+msgstr ""
+
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.py:31
+msgid "Structure generated successfully"
+msgstr ""
+
+#. Name of a role
+#: lost_doctype/lost_doctype/doctype/ld_site_structure/ld_site_structure.json
+msgid "System Manager"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:173
+msgid "Total DocTypes"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:232
+msgid "Virtual"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:173
+msgid "With desktop icon"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.py:29
+msgid "Workspace"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:348
+msgid "You can still open it directly:"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:215
+msgid "all accessible"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:209
+msgid "has icon"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:214
+msgid "lost"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:210
+msgid "no icon"
+msgstr ""
+
+#: lost_doctype/lost_doctype/page/ld_site_map/ld_site_map.js:252
+msgid "{0} accessible / {1} lost"
+msgstr ""
+

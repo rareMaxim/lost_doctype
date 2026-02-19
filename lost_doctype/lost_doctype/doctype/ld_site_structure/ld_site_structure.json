@@ -1,0 +1,62 @@
+{
+ "actions": [],
+ "creation": "2026-02-19 00:00:00",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "site",
+  "generated_at",
+  "generate_structure",
+  "structure_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "site",
+   "fieldtype": "Data",
+   "label": "Site ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "generated_at",
+   "fieldtype": "Datetime",
+   "label": "Generated At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "generate_structure",
+   "fieldtype": "Button",
+   "label": "Generate"
+  },
+  {
+   "fieldname": "structure_json",
+   "fieldtype": "Code",
+   "label": "JSON Structure",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-02-20 00:16:22.961821",
+ "modified_by": "Administrator",
+ "module": "Lost Doctype",
+ "name": "LD Site Structure",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,38 @@
+{
+ "app": "lost_doctype",
+ "creation": "2026-02-20 00:25:28.475618",
+ "docstatus": 0,
+ "doctype": "Workspace Sidebar",
+ "header_icon": "map-minus",
+ "idx": 0,
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Sitemap",
+   "link_to": "ld-site-map",
+   "link_type": "Page",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Structure",
+   "link_to": "LD Site Structure",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-02-20 00:25:28.475618",
+ "modified_by": "Administrator",
+ "name": "Lost Doctype",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Lost Doctype"
+}
