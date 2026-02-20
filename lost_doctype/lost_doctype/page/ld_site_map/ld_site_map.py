@@ -1,7 +1,22 @@
 # Copyright (c) 2026, Maxim S and contributors
 # For license information, please see license.txt
 
+from collections import defaultdict
+from typing import Literal, TypedDict
+
 import frappe
+
+ENTITY_TYPE = Literal["DocType", "Page", "Report"]
+
+
+class Entity(TypedDict):
+	type: ENTITY_TYPE
+	name: str
+	module: str
+	custom: bool
+	# DocType-specific
+	issingle: bool
+	is_virtual: bool
 
 
 @frappe.whitelist()
@@ -12,54 +27,14 @@ def get_site_structure() -> dict:
 	- all DocTypes per module per app
 	- for each DocType: is it accessible via UI, and through which Workspaces
 	"""
-	# --- Collect where each DocType is accessible ---
-	# {dt_name: [path_string, ...]}
-	dt_paths: dict[str, list[str]] = {}
+	frappe.only_for("System Manager")
 
-	# Standard Frappe: Workspace Link (left sidebar navigation items)
-	try:
-		links = frappe.get_all(
-			"Workspace Link",
-			filters={"link_type": "DocType"},
-			fields=["link_to", "parent"],
-		)
-		for lnk in links:
-			if lnk.link_to:
-				dt_paths.setdefault(lnk.link_to, []).append(f"{frappe._('Workspace')}: {lnk.parent}")
-	except Exception:
-		pass
+	linked_entities = get_linked_entities()
+	all_entities = get_all_entities()
 
-	# Standard Frappe: Workspace Shortcut (content area shortcuts)
-	try:
-		shortcuts = frappe.get_all(
-			"Workspace Shortcut",
-			filters={"type": "DocType"},
-			fields=["link_to", "parent"],
-		)
-		for sc in shortcuts:
-			if sc.link_to:
-				path = f"{frappe._('Shortcut')}: {sc.parent}"
-				existing = dt_paths.setdefault(sc.link_to, [])
-				if path not in existing:
-					existing.append(path)
-	except Exception:
-		pass
-
-	# Custom Workspace Sidebar Items (orange_inventory style)
-	try:
-		items = frappe.get_all(
-			"Workspace Sidebar Item",
-			filters={"type": "Link"},
-			fields=["link_to", "parent"],
-		)
-		for item in items:
-			if item.link_to:
-				path = f"{frappe._('Sidebar')}: {item.parent}"
-				existing = dt_paths.setdefault(item.link_to, [])
-				if path not in existing:
-					existing.append(path)
-	except Exception:
-		pass
+	all_entities_by_module = defaultdict(list)
+	for ent in all_entities:
+		all_entities_by_module[ent["module"]].append(ent)
 
 	# --- Desktop Icons ---
 	desktop_icons = frappe.get_all(
@@ -87,38 +62,37 @@ def get_site_structure() -> dict:
 
 		modules = []
 		for module_name in app_modules:
-			doctypes = frappe.get_all(
-				"DocType",
-				filters={"module": module_name, "istable": 0},
-				fields=["name", "issingle", "is_virtual", "custom"],
-				order_by="name asc",
-			)
-			dt_list = [
-				{
-					"name": dt.name,
-					"issingle": bool(dt.issingle),
-					"is_virtual": bool(dt.is_virtual),
-					"custom": bool(dt.custom),
-					"in_workspace": dt.name in dt_paths,
-					# list of workspaces/sidebars where this DT is linked
-					"paths": dt_paths.get(dt.name, []),
-				}
-				for dt in doctypes
-			]
-			if not dt_list:
+			entities_in_module = all_entities_by_module.get(module_name, [])
+			if not entities_in_module:
 				continue
+
+			ent_list = []
+			for ent in entities_in_module:
+				ent_list.append(
+					{
+						"type": ent["type"],
+						"name": ent["name"],
+						"issingle": ent.get("issingle", False),
+						"is_virtual": ent.get("is_virtual", False),
+						"custom": ent.get("custom", False),
+						"in_workspace": f"{ent['type']}:{ent['name']}" in linked_entities,
+						# list of workspaces/sidebars where this DT is linked
+						"paths": linked_entities.get(f"{ent['type']}:{ent['name']}", []),
+					}
+				)
+
 			modules.append(
 				{
 					"name": module_name,
-					"doctypes": dt_list,
-					"total": len(dt_list),
-					"accessible": sum(1 for d in dt_list if d["in_workspace"]),
-					"lost": sum(1 for d in dt_list if not d["in_workspace"]),
+					"entities": ent_list,
+					"total": len(ent_list),
+					"accessible": sum(1 for d in ent_list if d["in_workspace"]),
+					"lost": sum(1 for d in ent_list if not d["in_workspace"]),
 				}
 			)
 
-		total_dt = sum(m["total"] for m in modules)
-		accessible_dt = sum(m["accessible"] for m in modules)
+		total_ent = sum(m["total"] for m in modules)
+		accessible_ent = sum(m["accessible"] for m in modules)
 
 		apps.append(
 			{
@@ -126,18 +100,18 @@ def get_site_structure() -> dict:
 				"has_desktop_icon": bool(app_icons),
 				"desktop_icons": [{"name": di["name"], "hidden": bool(di.get("hidden"))} for di in app_icons],
 				"modules": modules,
-				"total_doctypes": total_dt,
-				"accessible_doctypes": accessible_dt,
-				"lost_doctypes": total_dt - accessible_dt,
+				"total_entities": total_ent,
+				"accessible_entities": accessible_ent,
+				"lost_entities": total_ent - accessible_ent,
 			}
 		)
 
 	summary = {
 		"total_apps": len(apps),
 		"apps_with_desktop_icon": sum(1 for a in apps if a["has_desktop_icon"]),
-		"total_doctypes": sum(a["total_doctypes"] for a in apps),
-		"accessible_doctypes": sum(a["accessible_doctypes"] for a in apps),
-		"lost_doctypes": sum(a["lost_doctypes"] for a in apps),
+		"total_entities": sum(a["total_entities"] for a in apps),
+		"accessible_entities": sum(a["accessible_entities"] for a in apps),
+		"lost_entities": sum(a["lost_entities"] for a in apps),
 	}
 
 	return {
@@ -146,3 +120,123 @@ def get_site_structure() -> dict:
 		"summary": summary,
 		"apps": apps,
 	}
+
+
+def get_linked_entities() -> dict[str, list[str]]:
+	"""
+	Returns a dict of all entities linked in UI, in the format:
+	{ "DocType:User": ["Workspace:...", "Sidebar:..."], ... }
+	"""
+	paths_set: dict[str, set[str]] = {}
+
+	# --- Workspace Links (left sidebar) ---
+	if frappe.db.exists("DocType", "Workspace Link"):
+		links = frappe.get_all(
+			"Workspace Link",
+			fields=["link_type", "link_to", "parent"],
+		)
+		for lnk in links:
+			if not lnk.link_to:
+				continue
+			key = f"{lnk.link_type}:{lnk.link_to}"
+			paths_set.setdefault(key, set()).add(f"{frappe._('Workspace')}: {lnk.parent}")
+
+	# --- Workspace Shortcuts (main content) ---
+	if frappe.db.exists("DocType", "Workspace Shortcut"):
+		shortcuts = frappe.get_all(
+			"Workspace Shortcut",
+			fields=["type", "link_to", "parent"],
+		)
+		for sc in shortcuts:
+			if not sc.link_to:
+				continue
+			key = f"{sc.type}:{sc.link_to}"
+			paths_set.setdefault(key, set()).add(f"{frappe._('Shortcut')}: {sc.parent}")
+
+	# --- Custom Workspace Sidebar Items (e.g. orange_inventory style) ---
+	if frappe.db.exists("DocType", "Workspace Sidebar Item"):
+		items = frappe.get_all(
+			"Workspace Sidebar Item",
+			fields=["link_type", "link_to", "parent"],
+		)
+		for item in items:
+			if not item.link_to:
+				continue
+			key = f"{item.link_type}:{item.link_to}"
+			paths_set.setdefault(key, set()).add(f"{frappe._('Sidebar')}: {item.parent}")
+
+	# --- Desktop Icons ---
+	if frappe.db.exists("DocType", "Desktop Icon"):
+		desktop_icons = frappe.get_all(
+			"Desktop Icon",
+			fields=["link_type", "link_to", "name"],
+		)
+		for di in desktop_icons:
+			if not di.link_to:
+				continue
+			# Desktop Icons can link to Workspace Sidebars, which are not entities
+			if di.link_type == "Workspace Sidebar":
+				continue
+			key = f"{di.link_type}:{di.link_to}"
+			paths_set.setdefault(key, set()).add(f"{frappe._('Desktop Icon')}: {di.name}")
+
+	return {k: list(v) for k, v in paths_set.items()}
+
+
+def get_all_entities() -> list[Entity]:
+	"""Returns a list of all queryable entities."""
+	entities: list[Entity] = []
+
+	# --- DocTypes ---
+	doctypes = frappe.get_all(
+		"DocType",
+		filters={"istable": 0},
+		fields=["name", "module", "issingle", "is_virtual", "custom"],
+	)
+	for dt in doctypes:
+		entities.append(
+			{
+				"type": "DocType",
+				"name": dt.name,
+				"module": dt.module,
+				"issingle": bool(dt.issingle),
+				"is_virtual": bool(dt.is_virtual),
+				"custom": bool(dt.custom),
+			}
+		)
+
+	# --- Pages ---
+	pages = frappe.get_all(
+		"Page",
+		fields=["name", "module"],
+	)
+	for p in pages:
+		entities.append(
+			{
+				"type": "Page",
+				"name": p.name,
+				"module": p.module,
+				"issingle": False,
+				"is_virtual": False,
+				"custom": False,  # Pages don't have a "custom" field
+			}
+		)
+
+	# --- Reports ---
+	reports = frappe.get_all(
+		"Report",
+		fields=["name", "module", "is_standard"],
+	)
+	for r in reports:
+		entities.append(
+			{
+				"type": "Report",
+				"name": r.name,
+				"module": r.module,
+				"issingle": False,
+				"is_virtual": False,
+				"custom": r.is_standard == "No",
+			}
+		)
+
+	return entities

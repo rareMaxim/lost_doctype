@@ -8,145 +8,15 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 		single_column: true,
 	});
 
-	// ── CSS ────────────────────────────────────────────────────────────────
-	if (!document.getElementById("ld-site-map-css")) {
-		const style = document.createElement("style");
-		style.id = "ld-site-map-css";
-		style.textContent = `
-.ld-wrap { padding: 16px 20px; }
-
-/* Summary */
-.ld-summary {
-	display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
-}
-.ld-stat {
-	flex: 1; min-width: 130px;
-	background: var(--card-bg);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-lg);
-	padding: 14px 18px; text-align: center;
-}
-.ld-stat-value {
-	font-size: 1.8rem; font-weight: 700; line-height: 1;
-	color: var(--text-color);
-}
-.ld-stat-label {
-	font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;
-}
-.ld-stat.s-danger .ld-stat-value { color: var(--red-500); }
-.ld-stat.s-success .ld-stat-value { color: var(--green-500); }
-.ld-stat.s-warn .ld-stat-value { color: var(--yellow-500); }
-
-/* Filter bar */
-.ld-filters {
-	display: flex; align-items: center; gap: 8px;
-	margin-bottom: 16px; flex-wrap: wrap;
-}
-.ld-filter-btn.active {
-	background: var(--primary); color: #fff; border-color: var(--primary);
-}
-.ld-search {
-	margin-left: auto;
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius);
-	padding: 5px 12px; font-size: 0.85rem;
-	width: 230px;
-	background: var(--control-bg);
-	color: var(--text-color);
-	outline: none;
-}
-.ld-search:focus { border-color: var(--primary); }
-
-/* App card */
-.ld-app-card {
-	background: var(--card-bg);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-lg);
-	margin-bottom: 10px; overflow: hidden;
-}
-.ld-app-header {
-	display: flex; align-items: center; gap: 8px;
-	padding: 10px 14px; cursor: pointer; user-select: none;
-	background: var(--subtle-fg);
-	border-bottom: 1px solid var(--border-color);
-}
-.ld-app-header:hover { background: var(--fg-hover-color); }
-.ld-app-toggle {
-	font-size: 0.75rem; color: var(--text-muted);
-	transition: transform 0.2s; display: inline-block;
-}
-.ld-app-card.collapsed .ld-app-toggle { transform: rotate(-90deg); }
-.ld-app-name { font-weight: 600; font-size: 0.95rem; flex: 1; }
-.ld-app-body { padding: 12px 14px; }
-.ld-app-card.collapsed .ld-app-body { display: none; }
-
-/* Badges */
-.ld-badge {
-	font-size: 0.7rem; padding: 2px 7px;
-	border-radius: 10px; font-weight: 600; white-space: nowrap;
-}
-.ld-badge.b-green  { background: var(--green-100); color: var(--green-700); }
-.ld-badge.b-red    { background: var(--red-100);   color: var(--red-700);   }
-.ld-badge.b-gray   { background: var(--gray-200);  color: var(--gray-700);  }
-.ld-badge.b-yellow { background: var(--yellow-100);color: var(--yellow-700);}
-
-/* Module section */
-.ld-module { margin-bottom: 10px; }
-.ld-module-header {
-	font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-	letter-spacing: 0.06em; color: var(--text-muted);
-	margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
-}
-.ld-module-stats { font-weight: 400; opacity: 0.8; }
-
-/* DocType chips */
-.ld-doctypes { display: flex; flex-wrap: wrap; gap: 4px; }
-.ld-dt {
-	font-size: 0.75rem; padding: 3px 9px;
-	border-radius: 4px; cursor: pointer;
-	border: 1px solid transparent;
-	transition: opacity 0.1s;
-}
-.ld-dt.accessible {
-	background: var(--green-50); color: var(--green-700);
-	border-color: var(--green-200);
-}
-.ld-dt.accessible:hover { background: var(--green-100); }
-.ld-dt.lost {
-	background: var(--red-50); color: var(--red-700);
-	border-color: var(--red-200);
-}
-.ld-dt.lost:hover { background: var(--red-100); }
-.ld-dt.is-single { font-style: italic; }
-.ld-dt.is-virtual { opacity: 0.6; }
-
-/* Visibility helpers */
-.ld-hide { display: none !important; }
-	`;
-		document.head.appendChild(style);
-	}
-
 	// ── HTML skeleton ──────────────────────────────────────────────────────
-	$(page.body).html(`
-		<div class="ld-wrap">
-			<div class="ld-summary"></div>
-			<div class="ld-filters">
-				<button class="btn btn-sm btn-default ld-filter-btn active" data-filter="all">${__("All")}</button>
-				<button class="btn btn-sm btn-default ld-filter-btn" data-filter="lost">${__("Lost only")}</button>
-				<button class="btn btn-sm btn-default ld-filter-btn" data-filter="accessible">${__(
-					"Accessible only"
-				)}</button>
-				<input class="ld-search" type="text" placeholder="🔍 ${__("Search DocType...")}">
-			</div>
-			<div class="ld-apps"></div>
-		</div>
-	`);
+	$(page.body).html(frappe.render_template("ld_site_map", {}));
 
 	page.set_primary_action(__("Refresh"), load_data, "refresh");
 
 	// ── State ──────────────────────────────────────────────────────────────
 	let current_filter = "all";
 	let search_query = "";
+	let entity_paths_map = {};
 
 	// ── Data loading ───────────────────────────────────────────────────────
 	function load_data() {
@@ -171,7 +41,7 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 
 	// ── Render: Summary ────────────────────────────────────────────────────
 	function render_summary(s, site) {
-		const pct = s.total_doctypes ? Math.round((s.lost_doctypes / s.total_doctypes) * 100) : 0;
+		const pct = s.total_entities ? Math.round((s.lost_entities / s.total_entities) * 100) : 0;
 		$(page.body).find(".ld-summary").html(`
 			<div class="ld-stat">
 				<div class="ld-stat-value">${frappe.utils.escape_html(site)}</div>
@@ -186,15 +56,15 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 				<div class="ld-stat-label">${__("With desktop icon")}</div>
 			</div>
 			<div class="ld-stat">
-				<div class="ld-stat-value">${s.total_doctypes}</div>
-				<div class="ld-stat-label">${__("Total DocTypes")}</div>
+				<div class="ld-stat-value">${s.total_entities}</div>
+				<div class="ld-stat-label">${__("Total Entities")}</div>
 			</div>
 			<div class="ld-stat s-success">
-				<div class="ld-stat-value">${s.accessible_doctypes}</div>
+				<div class="ld-stat-value">${s.accessible_entities}</div>
 				<div class="ld-stat-label">${__("Accessible via UI")}</div>
 			</div>
 			<div class="ld-stat s-danger">
-				<div class="ld-stat-value">${s.lost_doctypes}
+				<div class="ld-stat-value">${s.lost_entities}
 					<span style="font-size:1rem;font-weight:400">(${pct}%)</span>
 				</div>
 				<div class="ld-stat-label">${__("Not accessible (lost)")}</div>
@@ -205,6 +75,7 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 	// ── Render: App cards ──────────────────────────────────────────────────
 	function render_apps(apps) {
 		const $container = $(page.body).find(".ld-apps").empty();
+		const cards_html = [];
 
 		apps.forEach((app) => {
 			const icon_badge = app.has_desktop_icon
@@ -212,40 +83,47 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 				: `<span class="ld-badge b-gray">${__("no icon")}</span>`;
 
 			const lost_badge =
-				app.lost_doctypes > 0
-					? `<span class="ld-badge b-red">⚠ ${app.lost_doctypes} ${__("lost")}</span>`
+				app.lost_entities > 0
+					? `<span class="ld-badge b-red">⚠ ${app.lost_entities} ${__("lost")}</span>`
 					: `<span class="ld-badge b-green">✓ ${__("all accessible")}</span>`;
 
 			const modules_html = app.modules
 				.map((mod) => {
-					const chips = mod.doctypes
-						.map((dt) => {
+					const chips = mod.entities
+						.map((ent) => {
 							const cls = [
-								"ld-dt",
-								dt.in_workspace ? "accessible" : "lost",
-								dt.issingle ? "is-single" : "",
-								dt.is_virtual ? "is-virtual" : "",
+								"ld-entity",
+								ent.in_workspace ? "accessible" : "lost",
+								ent.issingle ? "is-single" : "",
+								ent.is_virtual ? "is-virtual" : "",
 							]
 								.filter(Boolean)
 								.join(" ");
 
 							const tags = [
-								dt.issingle ? __("Single") : "",
-								dt.is_virtual ? __("Virtual") : "",
-								dt.custom ? __("Custom") : "",
+								ent.issingle ? __("Single") : "",
+								ent.is_virtual ? __("Virtual") : "",
+								ent.custom ? __("Custom") : "",
 							]
 								.filter(Boolean)
 								.join(", ");
 
-							const paths_attr = frappe.utils.escape_html(JSON.stringify(dt.paths));
+							const type_badge_map = {
+								DocType: `<span class="ld-badge b-blue">${__("DocType")}</span>`,
+								Page: `<span class="ld-badge b-green">${__("Page")}</span>`,
+								Report: `<span class="ld-badge b-purple">${__("Report")}</span>`,
+							};
+							const type_badge = type_badge_map[ent.type] || "";
+
+							entity_paths_map[ent.name] = ent.paths;
 
 							return `<span
 								class="${cls}"
-								data-dt="${frappe.utils.escape_html(dt.name)}"
-								data-paths="${paths_attr}"
-								data-accessible="${dt.in_workspace ? 1 : 0}"
+								data-name="${frappe.utils.escape_html(ent.name)}"
+								data-type="${frappe.utils.escape_html(ent.type)}"
+								data-accessible="${ent.in_workspace ? 1 : 0}"
 								title="${tags}"
-							>${frappe.utils.escape_html(dt.name)}</span>`;
+							>${type_badge} ${frappe.utils.escape_html(ent.name)}</span>`;
 						})
 						.join("");
 
@@ -258,7 +136,7 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 								${__("{0} accessible / {1} lost", [mod.accessible, mod.lost])}
 							</span>
 						</div>
-						<div class="ld-doctypes">${chips}</div>
+						<div class="ld-entities">${chips}</div>
 					</div>`;
 				})
 				.join("");
@@ -270,14 +148,16 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 						<span class="ld-app-name">${frappe.utils.escape_html(app.name)}</span>
 						${icon_badge}
 						${lost_badge}
-						<span class="ld-badge b-gray">${app.total_doctypes} ${__("DTs")}</span>
+						<span class="ld-badge b-gray">${app.total_entities} ${__("Entities")}</span>
 					</div>
 					<div class="ld-app-body">
-						${modules_html || `<div class="text-muted" style="font-size:0.85rem">${__("No DocTypes")}</div>`}
+						${modules_html || `<div class="text-muted" style="font-size:0.85rem">${__("No Entities")}</div>`}
 					</div>
 				</div>`;
-			$container.append(card_html);
+			cards_html.push(card_html);
 		});
+
+		$container.html(cards_html.join(""));
 	}
 
 	// ── Filters ────────────────────────────────────────────────────────────
@@ -285,10 +165,10 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 		const is_filtering = current_filter !== "all" || search_query !== "";
 
 		$(page.body)
-			.find(".ld-dt")
+			.find(".ld-entity")
 			.each(function () {
 				const $chip = $(this);
-				const name = ($chip.data("dt") || "").toLowerCase();
+				const name = ($chip.data("name") || "").toLowerCase();
 				const accessible = !!parseInt($chip.data("accessible"));
 
 				let show = true;
@@ -307,7 +187,7 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 					$(this).removeClass("ld-hide");
 					return;
 				}
-				const has_visible = $(this).find(".ld-dt:not(.ld-hide)").length > 0;
+				const has_visible = $(this).find(".ld-entity:not(.ld-hide)").length > 0;
 				$(this).toggleClass("ld-hide", !has_visible);
 			});
 
@@ -324,26 +204,38 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 			});
 	}
 
-	// ── DocType chip click → show paths dialog ─────────────────────────────
-	$(page.body).on("click", ".ld-dt", function () {
-		const dt_name = $(this).data("dt");
+	// ── Entity chip click → show paths dialog ─────────────────────────────
+	$(page.body).on("click", ".ld-entity", function () {
+		const name = $(this).data("name");
+		const type = $(this).data("type");
 		const accessible = !!parseInt($(this).data("accessible"));
-		const paths = JSON.parse($(this).attr("data-paths") || "[]");
+		const paths = entity_paths_map[name] || [];
 
-		const slug = dt_name.toLowerCase().replace(/ /g, "-");
+		let route = [];
+		let open_label = "";
+		if (type === "DocType") {
+			route = ["List", name];
+			open_label = __("Open DocType");
+		} else if (type === "Page") {
+			route = ["page", name];
+			open_label = __("Open Page");
+		} else if (type === "Report") {
+			route = ["query-report", name];
+			open_label = __("Open Report");
+		}
+
+		const route_str = route.map((r) => `'${r.replace(/'/g, "\\'")}'`).join(", ");
 		const open_btn = `
 			<div style="margin-top:14px">
-				<a href="/app/${slug}"
-					class="btn btn-sm btn-primary"
-					style="text-decoration:none"
-					onclick="cur_dialog && cur_dialog.hide()">
-					↗ ${__("Open DocType")}
-				</a>
+				<button class="btn btn-sm btn-primary"
+					onclick="frappe.set_route(${route_str}); cur_dialog && cur_dialog.hide()">
+					↗ ${open_label}
+				</button>
 			</div>`;
 
 		if (!accessible) {
 			frappe.msgprint({
-				title: dt_name,
+				title: name,
 				message: `<div>
 					<div style="color:var(--red-600);margin-bottom:6px">
 						⚠ ${__("Not accessible via UI — not found in any Workspace or Sidebar.")}
@@ -363,7 +255,7 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 			.join("");
 
 		frappe.msgprint({
-			title: dt_name,
+			title: name,
 			message: `<div>
 				<div style="color:var(--green-700);margin-bottom:8px">
 					✓ ${__("Accessible via UI")}
@@ -390,10 +282,14 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 	});
 
 	// ── Search ─────────────────────────────────────────────────────────────
-	$(page.body).on("input", ".ld-search", function () {
-		search_query = $(this).val().toLowerCase();
-		apply_filters();
-	});
+	$(page.body).on(
+		"input",
+		".ld-search",
+		frappe.utils.debounce(function () {
+			search_query = $(this).val().toLowerCase();
+			apply_filters();
+		}, 300)
+	);
 
 	// ── Init ───────────────────────────────────────────────────────────────
 	load_data();
