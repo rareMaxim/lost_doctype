@@ -112,6 +112,9 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 								DocType: `<span class="ld-badge b-blue">${__("DocType")}</span>`,
 								Page: `<span class="ld-badge b-green">${__("Page")}</span>`,
 								Report: `<span class="ld-badge b-purple">${__("Report")}</span>`,
+								"Child Table": `<span class="ld-badge b-orange">${__(
+									"Child Table"
+								)}</span>`,
 							};
 							const type_badge = type_badge_map[ent.type] || "";
 
@@ -211,6 +214,8 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 		const accessible = !!parseInt($(this).data("accessible"));
 		const paths = entity_paths_map[name] || [];
 
+		const is_child_table = type === "Child Table";
+
 		let route = [];
 		let open_label = "";
 		if (type === "DocType") {
@@ -224,21 +229,48 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 			open_label = __("Open Report");
 		}
 
-		const route_str = route.map((r) => `'${r.replace(/'/g, "\\'")}'`).join(", ");
-		const open_btn = `
-			<div style="margin-top:14px">
+		let open_btn;
+		if (is_child_table) {
+			// Extract parent DocType name from path strings like "Parent: Foo" or "Parent (custom field): Foo"
+			const parent_names = paths.map((p) => p.replace(/^[^:]+:\s*/, ""));
+			const parent_btns = parent_names
+				.slice(0, 4)
+				.map((pname) => {
+					const pr = `'List', '${pname.replace(/'/g, "\\'")}'`;
+					return `<button class="btn btn-sm btn-primary"
+						onclick="frappe.set_route(${pr}); cur_dialog && cur_dialog.hide()">
+						↗ ${frappe.utils.escape_html(pname)}
+					</button>`;
+				})
+				.join("");
+			const edit_route = `'Form', 'DocType', '${name.replace(/'/g, "\\'")}'`;
+			const edit_btn = `<button class="btn btn-sm btn-default"
+				onclick="frappe.set_route(${edit_route}); cur_dialog && cur_dialog.hide()">
+				✏ ${__("Edit DocType")}
+			</button>`;
+			open_btn = `<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${parent_btns}${edit_btn}</div>`;
+		} else {
+			const route_str = route.map((r) => `'${r.replace(/'/g, "\\'")}'`).join(", ");
+			open_btn = `<div style="margin-top:14px">
 				<button class="btn btn-sm btn-primary"
 					onclick="frappe.set_route(${route_str}); cur_dialog && cur_dialog.hide()">
 					↗ ${open_label}
 				</button>
 			</div>`;
+		}
 
 		if (!accessible) {
 			frappe.msgprint({
 				title: name,
 				message: `<div>
 					<div style="color:var(--red-600);margin-bottom:6px">
-						⚠ ${__("Not accessible via UI — not found in any Workspace or Sidebar.")}
+						⚠ ${
+							is_child_table
+								? __("Not used in any parent DocType — orphan child table.")
+								: __(
+										"Not accessible via UI — not found in any Workspace or Sidebar."
+								  )
+						}
 					</div>
 					<div style="color:var(--text-muted);font-size:0.85rem">
 						${__("You can still open it directly:")}
@@ -258,9 +290,9 @@ frappe.pages["ld-site-map"].on_page_load = function (wrapper) {
 			title: name,
 			message: `<div>
 				<div style="color:var(--green-700);margin-bottom:8px">
-					✓ ${__("Accessible via UI")}
+					✓ ${is_child_table ? __("Used in parent DocType(s)") : __("Accessible via UI")}
 				</div>
-				<strong>${__("Path")}:</strong>
+				<strong>${is_child_table ? __("Parent DocTypes") : __("Path")}:</strong>
 				<ul style="margin:6px 0 0 0;padding-left:16px">${paths_html}</ul>
 				${open_btn}
 			</div>`,

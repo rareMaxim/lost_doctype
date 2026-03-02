@@ -76,6 +76,7 @@
 .ld-badge.b-yellow { background: var(--yellow-100);color: var(--yellow-700);}
 .ld-badge.b-blue { background: var(--blue-100);color: var(--blue-700);}
 .ld-badge.b-purple { background: var(--purple-100);color: var(--purple-700);}
+.ld-badge.b-orange { background: var(--orange-100);color: var(--orange-700);}
 
 /* Module section */
 .ld-module { margin-bottom: 10px; }

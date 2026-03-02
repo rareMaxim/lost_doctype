@@ -180,6 +180,31 @@ def get_linked_entities() -> dict[str, list[str]]:
 			key = f"{di.link_type}:{di.link_to}"
 			paths_set.setdefault(key, set()).add(f"{frappe._('Desktop Icon')}: {di.name}")
 
+	# --- Child Tables used via DocField (Table / Table MultiSelect) ---
+	table_fields = frappe.get_all(
+		"DocField",
+		filters={"fieldtype": ["in", ["Table", "Table MultiSelect"]]},
+		fields=["parent", "options"],
+	)
+	for tf in table_fields:
+		if not tf.options:
+			continue
+		key = f"Child Table:{tf.options}"
+		paths_set.setdefault(key, set()).add(f"{frappe._('Parent')}: {tf.parent}")
+
+	# --- Child Tables used via Custom Field ---
+	if frappe.db.exists("DocType", "Custom Field"):
+		custom_table_fields = frappe.get_all(
+			"Custom Field",
+			filters={"fieldtype": ["in", ["Table", "Table MultiSelect"]]},
+			fields=["dt", "options"],
+		)
+		for ctf in custom_table_fields:
+			if not ctf.options:
+				continue
+			key = f"Child Table:{ctf.options}"
+			paths_set.setdefault(key, set()).add(f"{frappe._('Parent')} (custom field): {ctf.dt}")
+
 	return {k: list(v) for k, v in paths_set.items()}
 
 
@@ -202,6 +227,24 @@ def get_all_entities() -> list[Entity]:
 				"issingle": bool(dt.issingle),
 				"is_virtual": bool(dt.is_virtual),
 				"custom": bool(dt.custom),
+			}
+		)
+
+	# --- Child Tables ---
+	child_tables = frappe.get_all(
+		"DocType",
+		filters={"istable": 1},
+		fields=["name", "module", "custom"],
+	)
+	for ct in child_tables:
+		entities.append(
+			{
+				"type": "Child Table",
+				"name": ct.name,
+				"module": ct.module,
+				"issingle": False,
+				"is_virtual": False,
+				"custom": bool(ct.custom),
 			}
 		)
 
